@@ -1,5 +1,5 @@
 {
-  "installCommand": "pwd && node -p \"Object.keys(require('./package.json').scripts||{}).join(' ')\" && npm run install:all",
+  "installCommand": "npm run install:all",
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
   "rewrites": [
