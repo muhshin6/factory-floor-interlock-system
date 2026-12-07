@@ -1,9 +1,48 @@
 # Factory Floor Traffic & Bay Interlock — REST API Contract
 
-Base URL (local development): `http://localhost:3000/api`
+**Base URLs**
+
+| Environment | Base URL |
+|---|---|
+| Local development | `http://localhost:3000/api` |
+| Production (Vercel) | `https://factory-floor-interlock-system.vercel.app/api` |
 
 All timestamps are ISO-8601 strings (UTC recommended, e.g. `2026-12-06T14:00:00.000Z`).
 All state-changing routes execute through the serialized per-junction queue and never allow clients to directly write signal lights (`RED`/`YELLOW`/`GREEN`).
+
+### Endpoint Summary
+
+| # | Method | Path | Purpose |
+|---|---|---|---|
+| 1 | GET | `/api/health` | Server + SQLite health check |
+| 2 | GET | `/api/junctions` | List all junctions (summary state) |
+| 3 | POST | `/api/junctions` | Create a new junction dynamically |
+| 4 | GET | `/api/junctions/:id` | Full snapshot for one junction |
+| 5 | POST | `/api/telemetry/events` | Ingest `VEHICLE_ARRIVED` / `VEHICLE_CLEARED` telemetry |
+| 6 | POST | `/api/junctions/:id/commands` | Operator intents (manual green / return to auto / clear fault) |
+| 7 | POST | `/api/controller/mode` | Configure simulated PLC response mode |
+| 8 | POST | `/api/controller/ack` | Deliver simulated `ACK` / `NACK` / `OFFLINE` |
+| 9 | GET | `/api/junctions/:id/history` | Append-only audit history (filterable, paginated) |
+
+### Standard Error Envelope
+
+All error responses share one shape:
+
+```json
+{ "error": "ERROR_CODE", "message": "Human-readable description", "details": ["optional field-level details"] }
+```
+
+| HTTP | Codes | When |
+|---|---|---|
+| 400 | `MALFORMED_JSON` | Body is not valid JSON |
+| 400 | `RAW_SIGNAL_WRITE_FORBIDDEN` | Client attempted to write raw signal colors (`signals`, `desired_signals`, `actual_signals`, ...) |
+| 400 | validation codes | Invalid field type/enum/range (see each endpoint) |
+| 404 | `NOT_FOUND`, `JUNCTION_NOT_FOUND` | Unknown API path or junction `id` |
+| 409 | endpoint-specific codes (e.g. `STALE_SEQUENCE`, `MANUAL_CONFLICT`) | State conflicts — see each endpoint |
+| 413 | `PAYLOAD_TOO_LARGE` | Request body exceeds the 64 KB limit |
+| 500 | `INTERNAL_SERVER_ERROR` | Unexpected server failure (details in server logs) |
+
+Request and response bodies are `application/json` (UTF-8). CORS allows `GET`/`POST` from the dashboard origin (`http://localhost:5000` locally; the Vercel deployment serves UI and API from the same origin, so no CORS header is needed there).
 
 ---
 
@@ -185,7 +224,7 @@ Configures the simulated PLC controller behavior for a junction (for testing man
 - `auto_delay_ms`: integer `0..10000` (optional, default `20`)
 
 **Responses**
-- `200 OK`: `{ "junction_id": "junction-a", "controller": { "response_mode": "MANUAL", "auto_delay_ms": 20 } }`
+- `200 OK`: `{ "junction_id": "junction-a", "controller": { "response_mode": "MANUAL", "auto_delay_ms": 20 }, "junction": { ... } }`
 - `400 Bad Request` / `404 Not Found`
 
 ### `POST /api/controller/ack`
@@ -253,6 +292,8 @@ Returns append-only audit log entries for a junction, newest first, with optiona
 ---
 
 ## 7. Executable API Examples (`curl`)
+
+Examples use the local base URL. For production, replace the host with `https://factory-floor-interlock-system.vercel.app` (e.g. `curl -s https://factory-floor-interlock-system.vercel.app/api/health`).
 
 ### Health Check
 ```bash
