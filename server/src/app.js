@@ -100,3 +100,4 @@ export function createApp(junctionService) {
   return app;
 }
 
+export default createApp;

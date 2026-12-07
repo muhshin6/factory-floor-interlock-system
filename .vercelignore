@@ -1,0 +1,11 @@
+node_modules
+server/data
+client/dist
+*.sqlite
+*.sqlite-*
+*.log
+.env
+.env.*
+*.pdf
+Bangla_Antigravity_Guide.docx
+private-assessment

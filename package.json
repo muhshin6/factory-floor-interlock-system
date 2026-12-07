@@ -2,6 +2,10 @@
   "name": "factory-interlock-system",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "description": "CSI Smart Tech Factory Floor Traffic & Bay Interlock Simulation",
   "scripts": {
     "install:server": "npm --prefix server install",
