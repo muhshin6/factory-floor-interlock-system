@@ -57,8 +57,9 @@ code {
 .topbar-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
+  gap: 10px;
+  /* Line up select / inputs / button on one baseline; the label floats above the select. */
+  align-items: flex-end;
 }
 
 .inline-field {
@@ -72,8 +73,25 @@ code {
 .create-junction-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
+}
+
+/* Equal-height controls so the topbar row is perfectly aligned. */
+.topbar-controls input,
+.topbar-controls select,
+.topbar-controls .btn {
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.topbar-controls input,
+.topbar-controls select {
+  padding: 0 10px;
+}
+
+.topbar-controls .btn {
+  padding: 0 14px;
 }
 
 input,
