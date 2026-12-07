@@ -19,11 +19,11 @@ npm run install:all
 ```
 
 ### Run in Development (two terminals)
-Terminal 1 — Backend API & SQLite coordinator (`http://localhost:3001`):
+Terminal 1 — Backend API & SQLite coordinator (`http://localhost:3000`):
 ```bash
 npm run dev:server
 ```
-Terminal 2 — React + Vite Operator Dashboard (`http://localhost:5173`, proxying `/api` to `:3001`):
+Terminal 2 — React + Vite Operator Dashboard (`http://localhost:5000`, proxying `/api` to `:3000`):
 ```bash
 npm run dev:client
 ```
@@ -107,11 +107,13 @@ Per-junction Promise serialization and in-memory deadline timers assume a **sing
 ## 5. Implementation Status & Next Steps
 
 ### Verification Summary (`npm test` & `npm run build` executed on latest code)
-- **Backend Automated Tests (`npm test`)**: **10 / 10 PASSED** (`duration_ms 18951.9644`)
+- **Backend Automated Tests (`npm test`)**: **11 / 11 PASSED** (`duration_ms ~18964`)
   - `server/tests/domain.test.js`: 6 / 6 passed (S1 injected clock, S3/S4 timeout/NACK/stale ACK, S5 emergency during manual/clearance, E2/E4 stale sequence/unknown clearance/manual conflict & expiry, E5 starvation & tie-break, P1/P2 domain restart recovery).
   - `server/tests/persistence.test.js`: 2 / 2 passed (E1 5x simultaneous duplicate race + conflict, E3 5 parallel distinct events, P1/P2 real SQLite file restart mid-transition, P3 multi-junction isolation).
   - `server/tests/api.test.js`: 2 / 2 passed (S1 real-time ~7.6s 5s+2s stopwatch trace over HTTP, S2 raw signal rejection, S3/S4 delayed late ACK + NACK + `CLEAR_FAULT` recovery, E1/E2/E3/E4 over HTTP, P3 dynamic junction B creation, A1 history filters).
-- **Frontend Production Build (`npm run build`)**: **PASSED** (`vite build` succeeded in `698ms`, 35 modules transformed).
+  - `server/tests/vercelEntry.test.js`: 1 / 1 passed (Vercel serverless entry serves `/api` and normalizes Vercel-stripped path prefixes).
+- **Frontend Production Build (`npm run build`)**: **PASSED** (`vite build` succeeded in `761ms`, 35 modules transformed).
+- **Live Deployment (Vercel)**: **DEPLOYED** — `vercel deploy --prod` -> `READY`; production URL `https://factory-floor-interlock-system.vercel.app` (frontend + `/api/*` serverless backend both return HTTP 200; cold-start `DEGRADED` flash auto-recovers to `AUTOMATIC`/`IDLE_ALL_RED`).
 - **Interactive Browser Smoke Tests (`U1–U4`)**: **NOT RUN** — the automated browser tool could not attach to Chrome because Chrome remote debugging (`DevToolsActivePort`) was not active on the host machine.
 
 ### Acceptance Checklist
@@ -134,7 +136,7 @@ Per-junction Promise serialization and in-memory deadline timers assume a **sing
 | U1–U4 | **Not Run** | Browser tool blocked by missing Chrome `DevToolsActivePort`; manual UI check pending |
 
 ### Next Steps
-1. Run `npm run dev:server` and `npm run dev:client`, open `http://localhost:5173` in Chrome/Edge, and manually verify U1–U4 (live polling, error/stale banner on server stop, junction switching + burst stress test, and mobile responsive width).
+1. Run `npm run dev:server` and `npm run dev:client`, open `http://localhost:5000` in Chrome/Edge, and manually verify U1–U4 (live polling, error/stale banner on server stop, junction switching + burst stress test, and mobile responsive width).
 2. Review `git status` before creating a public GitHub commit (ensure no `.env`, `server/data/`, or private PDFs are tracked).
 
 ---
@@ -143,5 +145,6 @@ Per-junction Promise serialization and in-memory deadline timers assume a **sing
 
 - Built with **Antigravity** (AI coding assistant) using the provided `Factory_Interlock_Starter_Kit` instructions, skill guides (`.agents/skills/`), and requirement/acceptance templates (`docs/`).
 - Code, SQLite schema, REST routes, React components, and test suites were generated and iteratively debugged by running `node --test` and `vite build` locally against real SQLite files and a live local Express HTTP server.
-- All automated backend tests (10/10) and frontend Vite production build passed after final edits; interactive browser smoke tests (`U1–U4`) remain unexecuted due to Chrome remote debugging unavailability and require manual verification before submission.
+- All automated backend tests (11/11) and frontend Vite production build passed after final edits; interactive browser smoke tests (`U1–U4`) remain unexecuted due to Chrome remote debugging unavailability and require manual verification before submission.
+- **Deployment tooling**: Vercel CLI (`vercel login` / `vercel link` / `vercel deploy --prod`) and the Vercel REST API were used to fix the project's Framework Preset (`express` -> `other`), deploy the serverless backend (`api/index.js`) + static frontend, and verify live endpoints with scripted HTTP checks.
 

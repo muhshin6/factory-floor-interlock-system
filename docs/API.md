@@ -256,19 +256,19 @@ Returns append-only audit log entries for a junction, newest first, with optiona
 
 ### Health Check
 ```bash
-curl -s http://localhost:3001/api/health
+curl -s http://localhost:3000/api/health
 ```
 
 ### Create a New Junction (`junction-b`)
 ```bash
-curl -s -X POST http://localhost:3001/api/junctions \
+curl -s -X POST http://localhost:3000/api/junctions \
   -H "Content-Type: application/json" \
   -d '{"id":"junction-b","name":"Junction B - Loading Dock"}'
 ```
 
 ### Send Vehicle Arrival Telemetry
 ```bash
-curl -s -X POST http://localhost:3001/api/telemetry/events \
+curl -s -X POST http://localhost:3000/api/telemetry/events \
   -H "Content-Type: application/json" \
   -d '{
     "event_id": "evt-demo-1",
@@ -284,30 +284,30 @@ curl -s -X POST http://localhost:3001/api/telemetry/events \
 
 ### Request Manual Green Lease (30s)
 ```bash
-curl -s -X POST http://localhost:3001/api/junctions/junction-a/commands \
+curl -s -X POST http://localhost:3000/api/junctions/junction-a/commands \
   -H "Content-Type: application/json" \
   -d '{"command":"MANUAL_GREEN_REQUEST","direction":"EW"}'
 ```
 
 ### Return to Automatic Mode
 ```bash
-curl -s -X POST http://localhost:3001/api/junctions/junction-a/commands \
+curl -s -X POST http://localhost:3000/api/junctions/junction-a/commands \
   -H "Content-Type: application/json" \
   -d '{"command":"RETURN_TO_AUTOMATIC"}'
 ```
 
 ### Switch Controller to Manual Response Mode & Inject NACK
 ```bash
-curl -s -X POST http://localhost:3001/api/controller/mode \
+curl -s -X POST http://localhost:3000/api/controller/mode \
   -H "Content-Type: application/json" \
   -d '{"junction_id":"junction-a","response_mode":"MANUAL"}'
 
-curl -s -X POST http://localhost:3001/api/controller/ack \
+curl -s -X POST http://localhost:3000/api/controller/ack \
   -H "Content-Type: application/json" \
   -d '{"junction_id":"junction-a","command_id":"cmd-junction-a-5","status":"NACK"}'
 ```
 
 ### Query Filtered Audit History
 ```bash
-curl -s "http://localhost:3001/api/junctions/junction-a/history?event_type=FAULT&direction=ALL&limit=20&offset=0"
+curl -s "http://localhost:3000/api/junctions/junction-a/history?event_type=FAULT&direction=ALL&limit=20&offset=0"
 ```
