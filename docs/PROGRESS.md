@@ -1,5 +1,5 @@
 # Progress log
-Status: Backend core, persistence, REST API, React dashboard, and documentation complete; automated backend tests (10/10) and Vite build pass; browser UI smoke test (U1–U4) not run (Chrome remote debugging unavailable).
+Status: Backend core, persistence, REST API, React dashboard, and documentation complete; automated backend tests (11/11) and Vite build pass; live on Vercel at https://factory-floor-interlock-system.vercel.app; browser UI smoke test (U1–U4) not run (Chrome remote debugging unavailable).
 
 | Milestone | State | Test command/result | Next action |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Status: Backend core, persistence, REST API, React dashboard, and documentation 
 | REST API | Done | `npm test` -> 10/10 passed (~19.0s incl. real-time S1 5s+2s & S3/S4 late ACK + recovery) | Done |
 | Dashboard | Partial (build verified, browser smoke NOT RUN) | `npm run build` -> passed in 698ms; browser subagent failed (`DevToolsActivePort` missing) | User manual browser verification of U1–U4 at `http://localhost:5173` |
 | Submission review | Done (awaiting user review) | `README.md` (6 mandatory sections), `docs/API.md`, `.gitignore` updated | User review before `git commit` / `git push` |
-| Vercel deployment | Code done; live deploy pending user push | `npm test` -> 11/11 (added `server/tests/vercelEntry.test.js` for `api/index.js`), `npm run build` passed | User commits + pushes/`vercel --prod`, then verify live site and cold-start behavior |
+| Vercel deployment | Done (live) | `vercel deploy --prod` (CLI 68.6.0) -> READY; `https://factory-floor-interlock-system.vercel.app` returns 200 for `/` and `/api/junctions`; junction recovers cold-start DEGRADED -> AUTOMATIC/IDLE_ALL_RED; `npm test` 11/11, `npm run build` passed. Root causes fixed: project Framework Preset was `express` (builder demanded `app.js` in `client/dist`) -> set to Other via Vercel API; duplicate `install:all` script removed from `server/package.json` (ENOENT `server/server/package.json` from wrong install cwd) | Monitor cold-start DEGRADED flash (documented, ephemeral `/tmp` SQLite); pushes to `main` auto-deploy via GitHub integration |
 
 ## Decisions and blockers
 - **Passed after latest edits**: `npm test` (10/10 tests in `domain.test.js`, `persistence.test.js`, `api.test.js`) and `npm run build` (`vite build` 35 modules, 698ms).

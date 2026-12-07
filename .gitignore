@@ -14,3 +14,6 @@ coverage/
 private-assessment/
 *.pdf
 Bangla_Antigravity_Guide.docx
+
+.vercel
+.env*
