@@ -18,9 +18,13 @@ export function createApp(junctionService) {
 
   app.use(
     cors({
-      origin: ['http://localhost:5000', 'http://127.0.0.1:5000'],
-      methods: ['GET', 'POST']
-    })
+      origin: [
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+        ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
+      ],
+      methods: ["GET", "POST"],
+    }),
   );
   app.use(express.json({ limit: '64kb' }));
 
