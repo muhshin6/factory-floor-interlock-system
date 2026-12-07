@@ -12,6 +12,6 @@ Status: Backend core, persistence, REST API, React dashboard, and documentation 
 | Vercel deployment | Done (live) | `vercel deploy --prod` (CLI 68.6.0) -> READY; `https://factory-floor-interlock-system.vercel.app` returns 200 for `/` and `/api/junctions`; junction recovers cold-start DEGRADED -> AUTOMATIC/IDLE_ALL_RED; `npm test` 11/11, `npm run build` passed. Root causes fixed: project Framework Preset was `express` (builder demanded `app.js` in `client/dist`) -> set to Other via Vercel API; duplicate `install:all` script removed from `server/package.json` (ENOENT `server/server/package.json` from wrong install cwd) | Monitor cold-start DEGRADED flash (documented, ephemeral `/tmp` SQLite); pushes to `main` auto-deploy via GitHub integration |
 
 ## Decisions and blockers
-- **Passed after latest edits**: `npm test` (10/10 tests in `domain.test.js`, `persistence.test.js`, `api.test.js`) and `npm run build` (`vite build` 35 modules, 698ms).
+- **Passed after latest edits**: `npm test` (11/11 tests in `domain.test.js`, `persistence.test.js`, `api.test.js`, `vercelEntry.test.js`) and `npm run build` (`vite build` 35 modules, 761ms).
 - **Blocker on automated UI smoke test**: Chrome DevTools connection failed (`Could not find DevToolsActivePort`), so U1–U4 are honestly recorded as `NOT RUN` until manually verified by the user in a browser.
 - **Recovery fix verified**: Updated `JunctionService.setControllerMode` so restoring `AUTO_ACK` dispatches any pending `ALL_RED` command awaiting ACK, enabling full HTTP fault-recovery flow verified by `api.test.js`.
