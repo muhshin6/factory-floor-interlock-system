@@ -18,7 +18,7 @@ export function createApp(junctionService) {
 
   app.use(
     cors({
-      origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: ['http://localhost:5000', 'http://127.0.0.1:5000'],
       methods: ['GET', 'POST']
     })
   );
@@ -43,7 +43,7 @@ export function createApp(junctionService) {
       res.json({
         service: 'Factory Floor Traffic & Bay Interlock API',
         status: 'ok',
-        dashboard_dev_url: 'http://localhost:5173',
+        dashboard_dev_url: 'http://localhost:5000',
         endpoints: [
           'GET /api/health',
           'GET /api/junctions',

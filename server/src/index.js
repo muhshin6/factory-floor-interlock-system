@@ -7,7 +7,7 @@ import { JunctionService } from './services/junctionService.js';
 import { createApp } from './app.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT || 3001);
+const PORT = Number(process.env.PORT || 3000);
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'interlock.sqlite');
 
 async function main() {

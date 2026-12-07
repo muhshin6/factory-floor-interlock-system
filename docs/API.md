@@ -1,6 +1,6 @@
 # Factory Floor Traffic & Bay Interlock — REST API Contract
 
-Base URL (local development): `http://localhost:3001/api`
+Base URL (local development): `http://localhost:3000/api`
 
 All timestamps are ISO-8601 strings (UTC recommended, e.g. `2026-12-06T14:00:00.000Z`).
 All state-changing routes execute through the serialized per-junction queue and never allow clients to directly write signal lights (`RED`/`YELLOW`/`GREEN`).
